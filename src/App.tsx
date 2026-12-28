@@ -195,8 +195,16 @@ export function App() {
             {activeTab === 'appointments' && (
               <AppointmentsView
                 appointments={appointments}
+                patients={patients}
                 onOpenAddBooking={() => setShowAddBooking(true)}
                 onViewPatient={handleOpenOmr}
+                onOpenPatientDetails={(name) => setViewingPatientName(name)}
+                onUpdateAppointmentStatus={(id, status) => {
+                  setAppointments((prev) =>
+                    prev.map((item) => (item.id === id ? { ...item, status } : item))
+                  );
+                  notify(`Appointment status updated to ${status}.`);
+                }}
               />
             )}
             {activeTab === 'patients' && (

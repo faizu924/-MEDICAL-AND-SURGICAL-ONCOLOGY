@@ -1,11 +1,23 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import type { AppointmentCardItem } from '../types/oncology';
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  Plus,
+  Stethoscope,
+  X,
+  XCircle,
+} from 'lucide-react';
+import type { AppointmentCardItem, OncologyPatient } from '../types/oncology';
 
 interface AppointmentsViewProps {
   appointments: AppointmentCardItem[];
+  patients: OncologyPatient[];
   onOpenAddBooking: () => void;
   onViewPatient: (name: string) => void;
+  onOpenPatientDetails: (name: string) => void;
+  onUpdateAppointmentStatus: (id: string, status: AppointmentCardItem['status']) => void;
 }
 
 // Multi-color ring styles matching the reference calendar
@@ -89,12 +101,16 @@ const STATUS_PILL_CLASSES: Record<AppointmentCardItem['status'], string> = {
   Waiting: 'bg-amber-50 text-amber-700',
   Pending: 'bg-orange-50 text-orange-700',
   Rescheduled: 'bg-rose-50 text-rose-700',
+  'Not Came': 'bg-rose-50 text-rose-700',
 };
 
 export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
   appointments,
+  patients,
   onOpenAddBooking,
   onViewPatient,
+  onOpenPatientDetails,
+  onUpdateAppointmentStatus,
 }) => {
   const [uhidQuery, setUhidQuery] = useState('');
   const [nameQuery, setNameQuery] = useState('');
@@ -109,6 +125,7 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
   const [activeTab, setActiveTab] = useState<string>('All appointments');
   const [departmentDropdown, setDepartmentDropdown] = useState('Medical & Surgical Oncology');
   const [timeSlotDropdown, setTimeSlotDropdown] = useState('All time slots');
+  const [selectedAppointmentId, setSelectedAppointmentId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     return appointments.filter((item) => {
@@ -156,6 +173,156 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
 
   const drMeenakshi = filtered.filter((i) => i.doctor.includes('Meenakshi'));
   const drVasanth = filtered.filter((i) => i.doctor.includes('Vasanth'));
+
+  const renderAppointmentCard = (p: AppointmentCardItem) => {
+    const isExpanded = selectedAppointmentId === p.id;
+    if (!isExpanded) {
+      return (
+        <button
+          key={p.id}
+          type="button"
+          onClick={() => setSelectedAppointmentId(p.id)}
+          className="group relative flex flex-col items-center rounded-2xl border border-slate-200/70 bg-white px-2.5 pt-4 pb-3 text-center shadow-xs transition hover:border-sky-300 hover:shadow-md"
+        >
+          {p.priority === 'High' && (
+            <span className="absolute -top-2.5 rounded-full bg-rose-600 px-3 py-0.5 text-[10px] font-bold text-white shadow-xs">
+              High
+            </span>
+          )}
+
+          <span className="text-xs font-bold text-slate-800">{p.time}</span>
+
+          <div className="my-3.5 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-xl font-bold text-slate-600 shadow-inner">
+            {p.initials}
+          </div>
+
+          <p className="line-clamp-2 min-h-[2.25rem] text-xs font-bold leading-snug text-slate-900">
+            {p.name}
+          </p>
+          <p className="mt-1 text-[10.5px] font-medium text-slate-400">{p.uhid}</p>
+
+          <span
+            className={`mt-2.5 rounded-md px-3 py-1 text-[10.5px] font-semibold ${STATUS_PILL_CLASSES[p.status]}`}
+          >
+            {p.status}
+          </span>
+        </button>
+      );
+    }
+
+    const matchedPatient = patients.find(
+      (pt) => pt.name.toLowerCase() === p.name.toLowerCase() || pt.uhid === p.uhid
+    );
+
+    return (
+      <div
+        key={p.id}
+        className="col-span-2 flex flex-col gap-4 rounded-2xl border-2 border-sky-500 bg-white p-4 text-left shadow-md sm:col-span-3 md:col-span-4 lg:col-span-4 sm:flex-row"
+      >
+        {/* Left Profile Column */}
+        <div className="flex shrink-0 flex-col items-center justify-center border-b border-slate-100 pb-3 sm:w-36 sm:border-r sm:border-b-0 sm:pr-4 sm:pb-0">
+          <div
+            className={`flex h-16 w-16 items-center justify-center rounded-full text-xl font-bold shadow-inner ${p.avatarBg} ${p.avatarText}`}
+          >
+            {p.initials}
+          </div>
+          <p className="mt-2.5 text-center text-xs font-bold text-slate-900">{p.name}</p>
+          <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-700">
+            <CheckCircle2 className="h-3 w-3" />
+            {p.category}
+          </span>
+          <button
+            type="button"
+            onClick={() => onOpenPatientDetails(p.name)}
+            className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 hover:text-sky-900"
+          >
+            <FileText className="h-3 w-3" />
+            Patient Details
+          </button>
+        </div>
+
+        {/* Right Details & Actions Column */}
+        <div className="flex flex-1 flex-col justify-between gap-3">
+          <div>
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h4 className="text-sm font-bold text-slate-900">{p.name}</h4>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ${STATUS_PILL_CLASSES[p.status]}`}
+                >
+                  {p.status}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedAppointmentId(null)}
+                aria-label="Close patient card"
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className="mt-3 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-slate-500">1. Name</span>
+                <span className="font-semibold text-slate-900">{p.name}</span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-slate-500">2. Appointment date</span>
+                <span className="font-semibold text-slate-900">
+                  {p.date} • {p.time}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-slate-500">3. Age</span>
+                <span className="font-semibold text-slate-900">
+                  {matchedPatient
+                    ? `${matchedPatient.age} Y • ${matchedPatient.gender}`
+                    : p.uhid}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-slate-500">4. Patient visit</span>
+                <span className="font-semibold text-slate-900">{p.cancerType}</span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-slate-500">5. Status</span>
+                <span className="font-semibold text-slate-900">{p.status}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => onUpdateAppointmentStatus(p.id, 'Completed')}
+              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Complete
+            </button>
+            <button
+              type="button"
+              onClick={() => onUpdateAppointmentStatus(p.id, 'Not Came')}
+              className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-3 py-1.5 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-200"
+            >
+              <XCircle className="h-3.5 w-3.5" />
+              Not Came
+            </button>
+            <button
+              type="button"
+              onClick={() => onViewPatient(p.name)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-sky-600 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-xs transition hover:bg-sky-700"
+            >
+              <Stethoscope className="h-3.5 w-3.5" />
+              Start Consultation
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   const handleReset = () => {
     setUhidQuery('');
@@ -524,36 +691,7 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
             </div>
             <h3 className="mb-4 text-sm font-semibold text-sky-600">Dr. Meenakshi R.</h3>
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9">
-              {drMeenakshi.map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => onViewPatient(p.name)}
-                  className="group relative flex flex-col items-center rounded-2xl border border-slate-200/70 bg-white px-2.5 pt-4 pb-3 text-center shadow-xs transition hover:border-sky-300 hover:shadow-md"
-                >
-                  {p.priority === 'High' && (
-                    <span className="absolute -top-2.5 rounded-full bg-rose-600 px-3 py-0.5 text-[10px] font-bold text-white shadow-xs">
-                      High
-                    </span>
-                  )}
-
-                  <span className="text-xs font-bold text-slate-800">{p.time}</span>
-
-                  <div className="my-3.5 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-xl font-bold text-slate-600 shadow-inner">
-                    {p.initials}
-                  </div>
-
-                  <p className="line-clamp-2 min-h-[2.25rem] text-xs font-bold leading-snug text-slate-900">
-                    {p.name}
-                  </p>
-                  <p className="mt-1 text-[10.5px] font-medium text-slate-400">{p.uhid}</p>
-
-                  <span
-                    className={`mt-2.5 rounded-md px-3 py-1 text-[10.5px] font-semibold ${STATUS_PILL_CLASSES[p.status]}`}
-                  >
-                    {p.status}
-                  </span>
-                </button>
-              ))}
+              {drMeenakshi.map(renderAppointmentCard)}
             </div>
           </div>
         )}
@@ -567,36 +705,7 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
             </div>
             <h3 className="mb-4 text-sm font-semibold text-sky-600">Dr. Vasanth K.</h3>
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8">
-              {drVasanth.map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => onViewPatient(p.name)}
-                  className="group relative flex flex-col items-center rounded-2xl border border-slate-200/70 bg-white px-2.5 pt-4 pb-3 text-center shadow-xs transition hover:border-sky-300 hover:shadow-md"
-                >
-                  {p.priority === 'High' && (
-                    <span className="absolute -top-2.5 rounded-full bg-rose-600 px-3 py-0.5 text-[10px] font-bold text-white shadow-xs">
-                      High
-                    </span>
-                  )}
-
-                  <span className="text-xs font-bold text-slate-800">{p.time}</span>
-
-                  <div className="my-3.5 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-xl font-bold text-slate-600 shadow-inner">
-                    {p.initials}
-                  </div>
-
-                  <p className="line-clamp-2 min-h-[2.25rem] text-xs font-bold leading-snug text-slate-900">
-                    {p.name}
-                  </p>
-                  <p className="mt-1 text-[10.5px] font-medium text-slate-400">{p.uhid}</p>
-
-                  <span
-                    className={`mt-2.5 rounded-md px-3 py-1 text-[10.5px] font-semibold ${STATUS_PILL_CLASSES[p.status]}`}
-                  >
-                    {p.status}
-                  </span>
-                </button>
-              ))}
+              {drVasanth.map(renderAppointmentCard)}
             </div>
           </div>
         )}

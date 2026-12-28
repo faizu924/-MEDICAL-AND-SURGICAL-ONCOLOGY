@@ -30,7 +30,7 @@ export interface AppointmentCardItem {
   name: string;
   uhid: string;
   cancerType: string;
-  status: 'Completed' | 'In Progress' | 'Scheduled' | 'Waiting' | 'Pending' | 'Rescheduled';
+  status: 'Completed' | 'In Progress' | 'Scheduled' | 'Waiting' | 'Pending' | 'Rescheduled' | 'Not Came';
   doctor: string;
   department: 'Medical Oncology' | 'Surgical Oncology';
   category: 'Consultation' | 'Chemotherapy' | 'Surgery' | 'Procedure' | 'Follow-up' | 'Reschedule';
