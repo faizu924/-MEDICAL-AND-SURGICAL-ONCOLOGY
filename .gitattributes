@@ -1,0 +1,6 @@
+*.jsx linguist-language=JavaScript
+*.js linguist-language=JavaScript
+*.ts linguist-detectable=false
+*.tsx linguist-detectable=false
+dist/** linguist-generated=true
+node_modules/** linguist-vendored=true
