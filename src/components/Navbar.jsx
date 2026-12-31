@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { LayoutGrid, CalendarDays, Users, ClipboardCheck, Syringe, Scissors, BarChart3, Bell, LogOut, } from 'lucide-react';
+import { LayoutGrid, CalendarDays, Users, ClipboardCheck, Syringe, Scissors, BarChart3, Bell, LogOut, Menu, X } from 'lucide-react';
 const NAV_ITEMS = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
     { id: 'appointments', label: 'Appointments', icon: CalendarDays },
@@ -11,6 +11,7 @@ const NAV_ITEMS = [
 ];
 export const Navbar = ({ activeTab, onSelectTab, onNotify }) => {
     const [showAlerts, setShowAlerts] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
     const [now, setNow] = useState(() => new Date());
     useEffect(() => {
@@ -50,15 +51,25 @@ export const Navbar = ({ activeTab, onSelectTab, onNotify }) => {
         })}
     </nav>);
     return (<>
-      <header className="relative z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
-          {/* Brand Logo */}
-          <button onClick={() => onSelectTab('dashboard')} className="flex items-center text-left transition-opacity hover:opacity-90">
-            <img src="/bloomlife-logo.png" alt="BloomLife Hospital" className="h-10 w-auto object-contain"/>
-          </button>
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md lg:relative">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+          {/* Left: Mobile Hamburger (3 lines) + Brand Logo */}
+          <div className="flex items-center gap-2.5">
+            <button onClick={() => setMobileMenuOpen((prev) => !prev)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 active:scale-95 lg:hidden" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen}>
+              {mobileMenuOpen ? <X className="h-5 w-5"/> : <Menu className="h-5 w-5"/>}
+            </button>
+            <button onClick={() => {
+            onSelectTab('dashboard');
+            setMobileMenuOpen(false);
+        }} className="flex items-center text-left transition-opacity hover:opacity-90">
+              <img src="/bloomlife-logo.png" alt="BloomLife Hospital" className="h-9 w-auto object-contain sm:h-10"/>
+            </button>
+          </div>
 
-          {/* Navigation Links (at top when not scrolled) */}
-          {!isScrolled && renderNavLinks()}
+          {/* Navigation Links (desktop/tablet landscape at top when not scrolled) */}
+          <div className="hidden lg:block">
+            {!isScrolled && renderNavLinks()}
+          </div>
 
           {/* Right User Controls */}
           <div className="relative flex shrink-0 items-center gap-2.5">
@@ -80,7 +91,7 @@ export const Navbar = ({ activeTab, onSelectTab, onNotify }) => {
               <LogOut className="h-4 w-4"/>
             </button>
 
-            {showAlerts && (<div className="absolute top-12 right-0 z-50 w-80 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xl">
+            {showAlerts && (<div className="absolute top-12 right-0 z-50 w-[calc(100vw-2rem)] max-w-80 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xl">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     Oncology Alerts (3)
@@ -106,10 +117,33 @@ export const Navbar = ({ activeTab, onSelectTab, onNotify }) => {
               </div>)}
           </div>
         </div>
+
+        {/* Mobile & Tablet Dropdown Menu (triggered by 3-line hamburger) */}
+        {mobileMenuOpen && (<div className="border-t border-slate-200/80 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-md lg:hidden">
+            <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2 text-xs text-slate-500 sm:hidden">
+              <span className="font-semibold text-slate-700">{formattedDate}</span>
+              <span className="font-bold text-teal-700">{formattedTime}</span>
+            </div>
+            <nav className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (<button key={item.id} onClick={() => {
+                        onSelectTab(item.id);
+                        setMobileMenuOpen(false);
+                    }} className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${isActive
+                        ? 'bg-cyan-50 text-teal-700 ring-1 ring-cyan-200/80 font-semibold'
+                        : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'}`}>
+                    <Icon className={`h-4 w-4 ${isActive ? 'text-teal-600' : 'text-slate-500'}`}/>
+                    <span>{item.label}</span>
+                  </button>);
+            })}
+            </nav>
+          </div>)}
       </header>
 
-      {/* Floating Bottom Navigation Box when scrolled down */}
-      {isScrolled && (<div className="fixed bottom-4 left-1/2 z-40 max-w-[95vw] -translate-x-1/2 rounded-2xl border border-slate-200/90 bg-white/95 px-2.5 py-1.5 shadow-xl backdrop-blur-md">
+      {/* Floating Bottom Navigation Box when scrolled down (desktop only, hidden on mobile/tablet) */}
+      {isScrolled && (<div className="fixed bottom-4 left-1/2 z-40 hidden max-w-[95vw] -translate-x-1/2 rounded-2xl border border-slate-200/90 bg-white/95 px-2.5 py-1.5 shadow-xl backdrop-blur-md lg:block">
           {renderNavLinks()}
         </div>)}
     </>);
