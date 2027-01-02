@@ -37,11 +37,8 @@ export const DashboardView = ({ patients, appointments, chemoPatients, surgeries
     const maxBar = Math.max(1, ...treatmentStatusBars.map((b) => b.count));
     const totalTreatmentCount = Math.max(1, treatmentStatusBars.reduce((sum, b) => sum + b.count, 0));
     return (<div className="space-y-5">
-      {/* Page Title */}
-      <div className="flex flex-wrap items-baseline gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Medical &amp; Surgical Oncology Dashboard
-        </h1>
+      {/* Welcome Subheader */}
+      <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-slate-500">
           Welcome back, Dr. Smith
         </span>

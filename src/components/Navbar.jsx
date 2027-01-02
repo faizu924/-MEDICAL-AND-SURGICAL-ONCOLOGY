@@ -53,16 +53,19 @@ export const Navbar = ({ activeTab, onSelectTab, onNotify }) => {
     return (<>
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md lg:relative">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-          {/* Left: Mobile Hamburger (3 lines) + Brand Logo */}
-          <div className="flex items-center gap-2.5">
-            <button onClick={() => setMobileMenuOpen((prev) => !prev)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 active:scale-95 lg:hidden" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen}>
+          {/* Left: Mobile Hamburger (3 lines) + Brand Logo & Subtitle */}
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button onClick={() => setMobileMenuOpen((prev) => !prev)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 active:scale-95 lg:hidden" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen}>
               {mobileMenuOpen ? <X className="h-5 w-5"/> : <Menu className="h-5 w-5"/>}
             </button>
             <button onClick={() => {
             onSelectTab('dashboard');
             setMobileMenuOpen(false);
-        }} className="flex items-center text-left transition-opacity hover:opacity-90">
-              <img src="/bloomlife-logo.png" alt="BloomLife Hospital" className="h-9 w-auto object-contain sm:h-10"/>
+        }} className="flex min-w-0 flex-col items-start text-left transition-opacity hover:opacity-90">
+              <img src="/bloomlife-logo.png" alt="BloomLife Hospital" className="h-8 w-auto object-contain sm:h-9"/>
+              <span className="mt-0.5 truncate max-w-full text-[10px] font-semibold tracking-tight text-slate-600 sm:text-[11px]">
+                Medical &amp; Surgical Oncology Dashboard
+              </span>
             </button>
           </div>
 
